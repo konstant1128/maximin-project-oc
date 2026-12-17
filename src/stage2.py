@@ -89,33 +89,29 @@ def mode_energies(pr, X, tail=500):
     return (P * parseval_mult(pr.cfg.n) / pr.cfg.n).mean(dim=0).numpy()
 
 
-def analyze_cycle(pr, X, phi, eta, top1, x0):
-    carriers = [pr.cfg.n // 2 - q for q in range(1, pr.cfg.M // 2 + 1)]
-    En = mode_energies(pr, X)
-    xi = int(max(carriers, key=lambda b: En[b]))      # цикл ищем среди несущих
+def analyze_cycle(pr, X, phi, eta, top1, x0=None):
+    """Анализ цикла жёсткого вентиля: несущий бин, амплитуда, пол Φ."""
+    P = spatial_spectrum(pr, X)
+    xi = int(np.argmax(P))
     lam = float(mode_eigenvalue(pr, xi))
     v = probe_vector(pr, xi)
     s = ((X - pr.x_star) @ v).numpy()
     c = float(pr.Amat[0].norm())
-    A = eta * c / abs(2 - eta * lam)
 
-    # НЧ-остаток: предсказание линейного затухания по каждой моде
-    e0 = (x0 - pr.x_star)
-    E0 = (torch.fft.rfft(e0).abs() ** 2 * parseval_mult(pr.cfg.n) / pr.cfg.n).numpy()
-    K = X.shape[0]
-    lam_all = np.array([mode_eigenvalue(pr, b) for b in range(pr.cfg.n // 2 + 1)])
-    decay = (1 - eta * lam_all) ** (2 * K)
-    low = np.array([b not in carriers for b in range(pr.cfg.n // 2 + 1)])
-    soft_meas = float(np.sqrt(En[low].sum()))
-    soft_pred = float(np.sqrt((E0 * decay)[low].sum()))
-
-    return dict(eta=eta, xi=xi, lam=lam,
-                доля_цикла=float(En[xi] / En.sum()),
-                amp_meas=float(np.abs(np.diff(s[-TAIL:])).mean() / 2), amp_pred=A,
-                soft_meas=soft_meas, soft_pred=soft_pred,
-                Phi_meas=float(phi[-TAIL:].mean()),
-                Phi_pred=c * A + 0.5 * lam * A ** 2,
-                переключений=int((np.diff(top1) != 0).sum()))
+    A_pred = eta * c / abs(2 - eta * lam)
+    phi_pred = c * A_pred + 0.5 * lam * A_pred ** 2
+    
+    return dict(
+        eta=eta, xi=xi, lam=lam,
+        доля_моды=float(P[xi] / P.sum()),
+        amp_meas=float(np.abs(np.diff(s[-TAIL:])).mean() / 2),
+        amp_pred=A_pred,
+        dist_meas=float((X[-1] - pr.x_star).norm()),
+        dist_pred=A_pred,
+        Phi_meas=float(phi[-TAIL:].mean()),
+        Phi_pred=phi_pred,
+        переключений=int((np.diff(top1) != 0).sum()),
+    )
 
 def main():
     torch.manual_seed(Config.seed)
