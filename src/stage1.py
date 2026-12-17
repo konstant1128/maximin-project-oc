@@ -1,7 +1,5 @@
 """Этап 1. Проверки эталона, сравнение мягкого и жёсткого вентиля, графики.
 
-Запуск:  python stage1_run.py
-Блокнот: verify() / run_experiments() / make_figures() — по ячейкам.
 """
 import os
 

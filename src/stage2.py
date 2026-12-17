@@ -6,7 +6,6 @@
   - зонд вдоль обнаруженной моды, а не вдоль a_0;
   - честный подсчёт переключений, убрана заглушка (источник DeprecationWarning).
 
-Запуск:  python stage2_run.py
 """
 import os
 
@@ -181,7 +180,7 @@ def main():
     for f in [1.0, 0.5, 0.25, 0.1, 0.03]:
         eta = base_eta * f
         X, phi, top1 = descent_run(pr, x0, [1.0] * K, [eta] * K, hard=True)
-        rows.append(analyze_cycle(pr, X, phi, eta, top1))
+        rows.append(analyze_cycle(pr, X, phi, eta, top1, x0 ))
     df = pd.DataFrame(rows)
     slope = float(np.polyfit(np.log(df.eta), np.log(df.Phi_meas), 1)[0])
 
