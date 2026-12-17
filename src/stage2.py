@@ -188,7 +188,7 @@ def main():
     print(df.to_string(index=False, float_format=lambda v: f'{v:.5g}'))
     print(f'\nНаклон log Phi_floor по log eta: {slope:.3f}')
     print('Проверка замкнутой формы на базовом прогоне:')
-    r0 = analyze_cycle(pr, hard_X, hard_phi, base_eta, hard_top1)
+    r0 = analyze_cycle(pr, hard_X, hard_phi, base_eta, hard_top1, x0)
     print(f'  dist: измерено {r0["dist_meas"]:.10f}, прогноз A = {r0["dist_pred"]:.10f}')
     print(f'  Phi:  измерено {r0["Phi_meas"]:.10f}, прогноз c*A + lam*A^2/2 = {r0["Phi_pred"]:.10f}')
 
